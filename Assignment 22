@@ -1,0 +1,261 @@
+#Exercise 1
+def encrypt_name(full_name, key):
+    result = ""
+    for char in full_name:
+        if char.isalpha():
+            if char.isupper():
+                new_char = chr((ord(char) - ord('A') + key) % 26 + ord('A'))
+            else:
+                new_char = chr((ord(char) - ord('a') + key) % 26 + ord('a'))
+            result += new_char
+        else:
+            result += char  # keep spaces and punctuation
+    
+    if key % 2 == 0:           # if key is even, reverse the whole string
+        result = result[::-1]
+    return result
+
+
+def decrypt_name(encrypted_text, key):
+    text = encrypted_text
+    if key % 2 == 0:           # reverse first if key was even
+        text = text[::-1]
+    
+    result = ""
+    for char in text:
+        if char.isalpha():
+            if char.isupper():
+                new_char = chr((ord(char) - ord('A') - key) % 26 + ord('A'))
+            else:
+                new_char = chr((ord(char) - ord('a') - key) % 26 + ord('a'))
+            result += new_char
+        else:
+            result += char
+    return result
+
+
+# ================== MAIN PROGRAM ==================
+full_name = "Guido Van Rossum"
+key = len("Guido")          # key = length of first name = 5 (odd)
+
+encrypted = encrypt_name(full_name, key)
+decrypted = decrypt_name(encrypted, key)
+
+print("Original :", full_name)
+print("Encrypted:", encrypted)
+print("Decrypted:", decrypted)
+print("Full cycle successful!", full_name == decrypted)
+
+
+
+
+#Exercise 2
+def analyze_age(dob_tuple):
+    day, month, year = dob_tuple
+    # Hardcoded today's date (22 June 2026)
+    today_day, today_month, today_year = 22, 6, 2026
+    
+    years = today_year - year
+    months = today_month - month
+    days = today_day - day
+    
+    if days < 0:
+        months -= 1
+        days += 30
+    if months < 0:
+        years -= 1
+        months += 12
+    
+    # Life stage
+    if years < 13:
+        stage = "Child"
+    elif years < 20:
+        stage = "Teen"
+    elif years < 30:
+        stage = "Young Adult"
+    elif years < 60:
+        stage = "Adult"
+    else:
+        stage = "Senior"
+    
+    report = f"Age: {years} years, {months} months, {days} days\nLife Stage: {stage}"
+    return report
+
+
+def compare_ages(person_list):
+    oldest = person_list[0]
+    youngest = person_list[0]
+    
+    for person in person_list:
+        name, dob = person
+        # Compare by year first, then month, then day (simple way)
+        if dob[2] < oldest[1][2] or (dob[2] == oldest[1][2] and dob[1] < oldest[1][1]) or \
+           (dob[2] == oldest[1][2] and dob[1] == oldest[1][1] and dob[0] < oldest[1][0]):
+            oldest = person
+        if dob[2] > youngest[1][2] or (dob[2] == youngest[1][2] and dob[1] > youngest[1][1]) or \
+           (dob[2] == youngest[1][2] and dob[1] == youngest[1][1] and dob[0] > youngest[1][0]):
+            youngest = person
+    
+    return oldest, youngest
+
+
+# ================== MAIN PROGRAM ==================
+family = [
+    ("Ene", (15, 3, 2010)),
+    ("James", (22, 8, 2005)),
+    ("Carlos", (5, 12, 1998)),
+    ("Benita", (10, 6, 1965)),
+    ("Gift", (30, 1, 2018))
+]
+
+print("=== Individual Reports ===")
+for name, dob in family:
+    print(f"\n{name}:")
+    print(analyze_age(dob))
+
+oldest, youngest = compare_ages(family)
+print("\n=== Oldest and Youngest ===")
+print("Oldest :", oldest[0], "born", oldest[1])
+print("Youngest:", youngest[0], "born", youngest[1])
+
+
+
+
+#Exerise 3
+def calculate_average(scores):
+    total = 0
+    for score in scores:
+        total += score
+    return total / len(scores)
+
+
+def get_grade(average):
+    if average >= 90:
+        return "A", "Excellent"
+    elif average >= 80:
+        return "B", "Very Good"
+    elif average >= 70:
+        return "C", "Good"
+    elif average >= 60:
+        return "D", "Pass"
+    else:
+        return "F", "Fail"
+
+
+def rank_students(student_data):
+    # Calculate averages first
+    students_with_avg = []
+    for name, scores in student_data:
+        avg = calculate_average(scores)
+        grade, remark = get_grade(avg)
+        students_with_avg.append([name, avg, grade])
+    
+    # Simple bubble sort (descending by average) - no built-in sort
+    n = len(students_with_avg)
+    for i in range(n):
+        for j in range(0, n - i - 1):
+            if students_with_avg[j][1] < students_with_avg[j + 1][1]:
+                # swap
+                students_with_avg[j], students_with_avg[j + 1] = students_with_avg[j + 1], students_with_avg[j]
+    
+    # Print ranked table
+    print("Position | Name          | Average | Grade")
+    print("-" * 45)
+    for i, student in enumerate(students_with_avg, 1):
+        print(f"{i:8} | {student[0]:13} | {student[1]:7.2f} | {student[2]}")
+
+
+# ================== MAIN PROGRAM ==================
+students = [
+    ("Mark", [85, 90, 78, 92]),
+    ("Helen", [70, 65, 80, 75]),
+    ("Anselm", [95, 88, 92, 90]),
+    ("rejoice", [60, 55, 70, 65]),
+    ("Jerry", [88, 92, 85, 90])
+]
+
+rank_students(students)
+
+
+
+#Exercise 10
+def calculate_subtotals(receipt):
+    subtotals = {}
+    for item, qty, price, category in receipt:
+        subtotal = qty * price
+        if category not in subtotals:
+            subtotals[category] = 0
+        subtotals[category] += subtotal
+    return subtotals
+
+
+def apply_tax(receipt, food_categories):
+    total_tax = 0
+    for item, qty, price, category in receipt:
+        if category not in food_categories:
+            tax = qty * price * 0.075   # 7.5% VAT
+            total_tax += tax
+    return total_tax
+
+
+def find_expensive_items(receipt, threshold=5000):
+    expensive = []
+    for item, qty, price, category in receipt:
+        if price >= threshold:
+            expensive.append((item, price))
+    return expensive
+
+
+def generate_receipt_report(receipt):
+    print("\n" + "="*50)
+    print("           SUPERMARKET RECEIPT")
+    print("="*50)
+    
+    total = 0
+    categories = set()
+    for item, qty, price, category in receipt:
+        subtotal = qty * price
+        total += subtotal
+        categories.add(category)
+        print(f"{item:20} x{qty:2} @ ${price:6.2f} = ${subtotal:7.2f}  [{category}]")
+    
+    food_cats = {"Food", "Groceries"}
+    tax = apply_tax(receipt, food_cats)
+    grand_total = total + tax
+    
+    print("-"*50)
+    print(f"Subtotal          : ${total:8.2f}")
+    print(f"Tax (7.5% non-food): ${tax:8.2f}")
+    print(f"GRAND TOTAL       : ${grand_total:8.2f}")
+    print(f"Most expensive category: {max(calculate_subtotals(receipt), key=calculate_subtotals(receipt).get)}")
+    print(f"Unique categories      : {len(categories)}")
+    print("="*50)
+
+
+# ================== MAIN PROGRAM ==================
+receipt1 = [
+    ("Milk", 2, 3.50, "Food"),
+    ("Bread", 1, 2.00, "Food"),
+    ("Laptop", 1, 1200, "Electronics"),
+    ("Shirt", 3, 25.00, "Clothing")
+]
+
+receipt2 = [
+    ("Rice", 5, 4.00, "Food"),
+    ("Phone", 1, 800, "Electronics"),
+    ("Jeans", 2, 60.00, "Clothing")
+]
+
+print("=== Shopping Trip 1 ===")
+generate_receipt_report(receipt1)
+
+print("\n=== Shopping Trip 2 ===")
+generate_receipt_report(receipt2)
+
+total1 = sum(q * p for _, q, p, _ in receipt1)
+total2 = sum(q * p for _, q, p, _ in receipt2)
+print(f"\nTrip 1 total: ${total1:.2f} | Trip 2 total: ${total2:.2f}")
+if total1 > total2:
+    print("Trip 1 was more expensive.")
+else:
+    print("Trip 2 was more expensive.")
